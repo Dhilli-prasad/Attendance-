@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Tracker Pro</title>
+  
+  <style>
+    /* ===== RESET & BASE STYLES ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      width: 380px;
+      color: #333;
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* ===== CONTAINER ===== */
+    .container {
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .header-title h1 {
+      font-size: 24px;
+      color: white;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .header-title p {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .pro-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pro-badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 14px;
+      cursor: pointer;
+      border: none;
+      transition: background 0.3s ease;
+    }
+
+    .toggle-switch.active {
+      background: #4CAF50;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 12px;
+      top: 2px;
+      left: 2px;
+      transition: left 0.3s ease;
+    }
+
+    .toggle-switch.active::after {
+      left: 24px;
+    }
+
+    /* ===== PERCENTAGE DISPLAY ===== */
+    .percentage-display {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .percentage-number {
+      font-size: 48px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .percentage-label {
+      font-size: 14px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-container {
+      margin-bottom: 24px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      background: #e0e0e0;
+      border-radius: 6px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4CAF50 0%, #45a049 100%);
+      border-radius: 6px;
+      transition: width 0.5s ease;
+      position: relative;
+    }
+
+    .progress-fill.critical {
+      background: linear-gradient(90deg, #FF6B6B 0%, #ee5a52 100%);
+    }
+
+    .progress-fill.warning {
+      background: linear-gradient(90deg, #FFA500 0%, #ff9800 100%);
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* ===== BUNKING ANALYSIS ===== */
+    .analysis {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .analysis-card {
+      flex: 1;
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      border-left: 4px solid #667eea;
+    }
+
+    .analysis-card.safe {
+      border-left-color: #4CAF50;
+      background: #f1f8f4;
+    }
+
+    .analysis-card.critical {
+      border-left-color: #FF6B6B;
+      background: #fff1f1;
+    }
+
+    .analysis-card.warning {
+      border-left-color: #FFA500;
+      background: #fffbf1;
+    }
+
+    .analysis-number {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .analysis-number.safe {
+      color: #4CAF50;
+    }
+
+    .analysis-number.critical {
+      color: #FF6B6B;
+    }
+
+    .analysis-number.warning {
+      color: #FFA500;
+    }
+
+    .analysis-label {
+      font-size: 12px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    /* ===== STATUS MESSAGE ===== */
+    .status-message {
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .status-message.safe {
+      background: #f1f8f4;
+      color: #2e7d32;
+      border: 1px solid #4CAF50;
+    }
+
+    .status-message.critical {
+      background: #fff1f1;
+      color: #c62828;
+      border: 1px solid #FF6B6B;
+    }
+
+    .status-message.warning {
+      background: #fffbf1;
+      color: #e65100;
+      border: 1px solid #FFA500;
+    }
+
+    .status-message.loading {
+      background: #f0f0f0;
+      color: #666;
+      border: 1px solid #ddd;
+    }
+
+    .status-message.error {
+      background: #fff1f1;
+      color: #c62828;
+      border: 1px solid #FF6B6B;
+    }
+
+    /* ===== BLUR EFFECT (PRO MODE) ===== */
+    .blur-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(5px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .blurred-section {
+      position: relative;
+    }
+
+    .blurred-section.locked .analysis,
+    .blurred-section.locked .status-message {
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    /* ===== UNLOCK BUTTON ===== */
+    .unlock-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 16px;
+      width: 100%;
+      letter-spacing: 0.5px;
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .unlock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .unlock-btn:active {
+      transform: translateY(0);
+    }
+
+    /* ===== REFRESH BUTTON ===== */
+    .refresh-btn {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      letter-spacing: 0.5px;
+    }
+
+    .refresh-btn:hover {
+      background: #5568d3;
+      transform: translateY(-1px);
+    }
+
+    .refresh-btn:active {
+      transform: translateY(0);
+    }
+
+    .refresh-btn.loading {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .refresh-btn.loading::after {
+      content: ' ⟳';
+      animation: rotate 1s infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== INSTRUCTIONS ===== */
+    .instructions {
+      background: #f5f5f5;
+      border-left: 4px solid #FFA500;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .instructions strong {
+      color: #333;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    /* ===== ERROR STATE ===== */
+    .error-container {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .error-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    .error-text {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .error-text strong {
+      color: #333;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 11px;
+      margin-top: auto;
+      padding-top: 12px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 400px) {
+      .container {
+        padding: 16px;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      .percentage-number {
+        font-size: 36px;
+      }
+
+      .analysis {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-title">
+        <h1>📚 Attendance</h1>
+        <p>Track your attendance smartly</p>
+      </div>
+      <div class="pro-toggle">
+        <span class="pro-badge">PRO</span>
+        <button class="toggle-switch" id="proToggle" title="Toggle Pro Mode"></button>
+      </div>
+    </div>
+
+    <!-- MAIN CARD -->
+    <div class="card">
+      <!-- PERCENTAGE DISPLAY -->
+      <div class="percentage-display">
+        <div class="percentage-number" id="percentageNumber">--</div>
+        <div class="percentage-label">Current Attendance</div>
+      </div>
+
+      <!-- PROGRESS BAR -->
+      <div class="progress-container">
+        <div class="progress-label">
+          <span>Progress to 75%</span>
+          <span id="progressText">0/0</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- BUNKING ANALYSIS (BLURRED FOR LOCK) -->
+      <div class="blurred-section" id="bunkingSection">
+        <div id="statusMessage" class="status-message loading">
+          ⟳ Loading your attendance data...
+        </div>
+
+        <div class="analysis" id="analysisContainer">
+          <div class="analysis-card safe">
+            <div class="analysis-number safe" id="canSkipNumber">0</div>
+            <div class="analysis-label">Classes to Skip</div>
+          </div>
+          <div class="analysis-card critical">
+            <div class="analysis-number critical" id="mustAttendNumber">0</div>
+            <div class="analysis-label">Classes to Attend</div>
+          </div>
+        </div>
+
+        <!-- UNLOCK BUTTON (HIDDEN BY DEFAULT) -->
+        <div id="unlockContainer" style="display: none; margin-bottom: 16px;">
+          <button class="unlock-btn" id="unlockBtn">🔓 Unlock Analytics for ₹49</button>
+          <p style="text-align: center; font-size: 11px; color: #999; margin-top: 8px;">
+            Secure payment via UPI
+          </p>
+        </div>
+      </div>
+
+      <!-- INSTRUCTIONS -->
+      <div class="instructions" id="instructionsDiv" style="display: none;">
+        <strong>⚠️ Setup Required</strong>
+        Go to your college attendance portal first, then click refresh to load your data.
+      </div>
+
+      <!-- ERROR -->
+      <div id="errorContainer" style="display: none;"></div>
+
+      <!-- REFRESH BUTTON -->
+      <button class="refresh-btn" id="refreshBtn" style="margin-top: 20px;">
+        🔄 Refresh Attendance Data
+      </button>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+      ✨ Built with ❤️ for smart students
+    </div>
+  </div>
+
+  <!-- ===== POPUP SCRIPT ===== -->
+  <script>
+    /**
+     * Attendance Tracker - Popup Script (Manifest V3)
+     * Handles UI interactions, Pro Mode, and data display
+     */
+
+    // ===== STATE & CONFIG =====
+    let currentData = null;
+    let isProMode = false;
+
+    // ===== DOM ELEMENTS =====
+    const elements = {
+      percentageNumber: document.getElementById('percentageNumber'),
+      progressFill: document.getElementById('progressFill'),
+      progressText: document.getElementById('progressText'),
+      statusMessage: document.getElementById('statusMessage'),
+      canSkipNumber: document.getElementById('canSkipNumber'),
+      mustAttendNumber: document.getElementById('mustAttendNumber'),
+      refreshBtn: document.getElementById('refreshBtn'),
+      proToggle: document.getElementById('proToggle'),
+      bunkingSection: document.getElementById('bunkingSection'),
+      unlockContainer: document.getElementById('unlockContainer'),
+      instructionsDiv: document.getElementById('instructionsDiv'),
+      errorContainer: document.getElementById('errorContainer'),
+      analysisContainer: document.getElementById('analysisContainer')
+    };
+
+    // ===== INITIALIZE =====
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProModeStatus();
+      refreshAttendanceData();
+      setupEventListeners();
+    });
+
+    // ===== EVENT LISTENERS =====
+    function setupEventListeners() {
+      elements.refreshBtn.addEventListener('click', refreshAttendanceData);
+      elements.proToggle.addEventListener('click', toggleProMode);
+      document.getElementById('unlockBtn')?.addEventListener('click', handleUnlock);
+    }
+
+    // ===== PRO MODE FUNCTIONS =====
+    /**
+     * Load Pro Mode status from storage
+     */
+    function loadProModeStatus() {
+      chrome.storage.local.get(['isProMode'], (result) => {
+        isProMode = result.isProMode || false;
+        updateProModeUI();
+      });
+    }
+
+    /**
+     * Toggle Pro Mode and save to storage
+     */
+    function toggleProMode() {
+      isProMode = !isProMode;
+      chrome.storage.local.set({ isProMode }, () => {
+        updateProModeUI();
+      });
+    }
+
+    /**
+     * Update UI based on Pro Mode status
+     */
+    function updateProModeUI() {
+      const toggle = elements.proToggle;
+      const unlockContainer = elements.unlockContainer;
+      const bunkingSection = elements.bunkingSection;
+
+      if (isProMode) {
+        toggle.classList.add('active');
+        bunkingSection.classList.remove('locked');
+        unlockContainer.style.display = 'none';
+      } else {
+        toggle.classList.remove('active');
+        bunkingSection.classList.add('locked');
+        unlockContainer.style.display = 'block';
+      }
+    }
+
+    /**
+     * Handle unlock button click (simulated payment)
+     */
+    function handleUnlock() {
+      // In a real app, this would integrate with a payment gateway
+      alert('Coming soon! UPI payment integration will be added in v2.0');
+      // Uncomment this after integrating payment gateway:
+      // isProMode = true;
+      // chrome.storage.local.set({ isProMode: true }, () => {
+      //   updateProModeUI();
+      // });
+    }
+
+    // ===== DATA FETCHING =====
+    /**
+     * Fetch attendance data from the active tab
+     */
+    async function refreshAttendanceData() {
+      elements.refreshBtn.classList.add('loading');
+      elements.refreshBtn.disabled = true;
+      elements.statusMessage.textContent = '⟳ Loading your attendance data...';
+      elements.statusMessage.className = 'status-message loading';
+
+      try {
+        // Get the active tab
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+
+        // Send message to content script
+        chrome.tabs.sendMessage(tab.id, { action: 'getAttendanceData' }, (response) => {
+          elements.refreshBtn.classList.remove('loading');
+          elements.refreshBtn.disabled = false;
+
+          if (chrome.runtime.lastError) {
+            showError('Content script not loaded. Make sure you are on your college portal.');
+            return;
+          }
+
+          if (response?.success) {
+            currentData = response.data;
+            displayAttendanceData(currentData);
+          } else {
+            showError(response?.message || 'Could not fetch attendance data.');
+          }
+        });
+      } catch (error) {
+        elements.refreshBtn.classList.remove('loading');
+        elements.refreshBtn.disabled = false;
+        showError(`Error: ${error.message}`);
+      }
+    }
+
+    /**
+     * Display attendance data in the UI
+     */
+    function displayAttendanceData(data) {
+      try {
+        // Update percentage
+        elements.percentageNumber.textContent = `${data.percentage}%`;
+
+        // Update progress bar
+        const progressPercent = Math.min(data.percentage, 100);
+        elements.progressFill.style.width = `${progressPercent}%`;
+
+        // Determine progress bar color
+        if (data.percentage < 75) {
+          elements.progressFill.className = 'progress-fill critical';
+        } else if (data.percentage < 85) {
+          elements.progressFill.className = 'progress-fill warning';
+        } else {
+          elements.progressFill.className = 'progress-fill';
+        }
+
+        // Update progress label
+        elements.progressText.textContent = `${data.classesAttended}/${data.totalClasses}`;
+
+        // Update analysis cards
+        elements.canSkipNumber.textContent = data.canSkip || 0;
+        elements.mustAttendNumber.textContent = data.mustAttend || 0;
+
+        // Update status message
+        updateStatusMessage(data);
+
+        // Clear error display
+        elements.errorContainer.style.display = 'none';
+        elements.instructionsDiv.style.display = 'none';
+      } catch (error) {
+        showError(`Error displaying data: ${error.message}`);
+      }
+    }
+
+    /**
+     * Update status message based on attendance status
+     */
+    function updateStatusMessage(data) {
+      const statusDiv = elements.statusMessage;
+      const messageText = data.message || 'Unable to determine status';
+
+      if (data.status === 'safe') {
+        statusDiv.className = 'status-message safe';
+        statusDiv.innerHTML = `✅ ${messageText}`;
+      } else if (data.status === 'critical') {
+        statusDiv.className = 'status-message critical';
+        statusDiv.innerHTML = `⚠️ ${messageText}`;
+      } else {
+        statusDiv.className = 'status-message warning';
+        statusDiv.innerHTML = `ℹ️ ${messageText}`;
+      }
+    }
+
+    /**
+     * Show error message
+     */
+    function showError(message) {
+      const errorDiv = elements.errorContainer;
+      errorDiv.innerHTML = `
+        <div class="error-container">
+          <div class="error-icon">❌</div>
+          <div class="error-text">
+            <strong>Oops!</strong>
+            ${message}
+          </div>
+        </div>
+      `;
+      errorDiv.style.display = 'block';
+      elements.analysisContainer.style.display = 'none';
+      elements.statusMessage.style.display = 'none';
+      elements.instructionsDiv.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
